@@ -20,6 +20,7 @@ function startReview(kind,msgIdx){
   if(!questions.length){showToast(t(kind==='saved'?'noSaved':'noMistakes'),'info');return}
   if(!getCurrentSession())newSession();
   addMsg('bot','', 'quiz',{type:'single',questions,reviewKind:kind});
+  trackStudyEvent('review_started',{review:kind,count:questions.length});
   const session=getCurrentSession();session.activeStudyMsgIdx=session.messages.length-1;
   saveState();renderChat();renderPracticePane();showPracticeOnMobile();closeSidebar();
 }
@@ -28,7 +29,7 @@ function toggleSavedQuestion(msgIdx,qIdx){
   const key=questionKey(msg,q);state.savedQuestions=state.savedQuestions||[];
   const index=state.savedQuestions.findIndex(item=>item.key===key);
   if(index>=0)state.savedQuestions.splice(index,1);
-  else state.savedQuestions.push({key,type:questionType(msg,q),question:copyForReview(msg,q)});
+  else {state.savedQuestions.push({key,type:questionType(msg,q),question:copyForReview(msg,q)});trackStudyEvent('question_saved')}
   saveState();renderPracticePane();
   document.getElementById(`save_${msgIdx}_${qIdx}`)?.focus({preventScroll:true});
 }
@@ -116,12 +117,14 @@ function submitOpt(msgIdx,qIdx){
   if(!q.userAnswers?.length){showToast(t('selectFirst'),'info');return}
   quizView(msg).index=qIdx;
   const correct=questionType(msg,q)==='multi'?q.correctIndices:[q.correctIndex];
+  if(!msg.data.questions.some(item=>item.submitted))trackStudyEvent('quiz_started',{count:msg.data.questions.length,review:msg.data.reviewKind||'none'});
   q.submitted=true;q.isCorrect=q.userAnswers.length===correct.length&&q.userAnswers.every(i=>correct.includes(i));
   q.isPartial=!q.isCorrect&&questionType(msg,q)==='multi'&&q.userAnswers.some(i=>correct.includes(i));
   state.stats.quizzes++;state.stats[q.isCorrect?'correct':'wrong']++;updateStatsUI();
   if(msg.data.questions.every(item=>item.submitted)&&!msg.scoreRecorded){
     msg.scoreRecorded=true;
     const total=msg.data.questions.length,correct=msg.data.questions.filter(item=>item.isCorrect).length;
+    trackStudyEvent('quiz_completed',{count:total,correct,review:msg.data.reviewKind||'none'});
     addMsg('bot','','score',{correct,total,percentage:Math.round(correct/total*100),studyIndex:msgIdx});
     renderChat();
   }

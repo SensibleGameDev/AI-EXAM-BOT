@@ -45,3 +45,7 @@ The static server previews the interface only. Real AI requests require Vercel o
 `/tests/preview.html` is a manual fixture with a long coding problem and a quiz. **Use it only on a disposable local origin:** it replaces local session data for that origin. All AI calls on this fixture page are mocked and captured in its hidden requestCapture element; no external AI call is made. Regenerate the fixture after markup changes with `python tests/make-preview.py`. The tests directory is excluded from Vercel deployments. Check mobile tabs, overflow, panel resizing, Focus, Clear, and quiz submission there.
 
 PDF/DOCX/XLSX parsing remains in the browser using the existing CDN scripts. The CSP allows the PDF worker to load from that same CDN. Uploaded text is sent to the AI only as part of a request.
+
+## Usage analytics
+
+Optional PostHog analytics is implemented without extra packages or a database. Collection is disabled until a public project key and production hostnames are set in `analytics-config.js`. Users can opt in from the sidebar. See [ANALYTICS.md](ANALYTICS.md) for setup, events, dashboard definitions and privacy scope. Run `node tests/analytics.cjs` alongside the regression checks.

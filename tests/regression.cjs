@@ -4,6 +4,7 @@ const context=vm.createContext({console,AbortController,setTimeout,clearTimeout,
 for(const file of ['locales.js','app.js','practice.js'])vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../'+file),'utf8'),context);
 const run=s=>vm.runInContext(s,context);
 async function main(){
+ const analyticsEvents=[];context.examAnalytics={capture:(event,properties)=>analyticsEvents.push({event,properties})};
  assert.equal(run("getActiveStudyIndex({activeStudyMsgIdx:-1,messages:[{type:'coding'}]})"),-1);
  assert.equal(run("getActiveStudyIndex({messages:[{type:'coding'},{type:'text'}]})"),0);
  assert.equal(run("validatePractice({questions:[{question:'x',options:['a','b'],correctIndex:9}]},'quiz')"),null);
@@ -64,6 +65,11 @@ async function main(){
  assert.equal(run('state.stats.quizzes'),2);
  assert.equal(run("getCurrentSession().messages.filter(m=>m.type==='score').length"),1);
  run('submitOpt(0,1)');assert.equal(run('state.stats.quizzes'),2);
+ assert.equal(analyticsEvents.filter(e=>e.event==='quiz_started').length,1);
+ assert.equal(analyticsEvents.filter(e=>e.event==='quiz_completed').length,1);
+ assert.equal(analyticsEvents.find(e=>e.event==='quiz_completed').properties.correct,1);
+ assert.equal(analyticsEvents.find(e=>e.event==='ai_request_finished').properties.outcome,'cancelled');
+ assert.equal(analyticsEvents.filter(e=>e.event==='exercise_created').length,0);
  // Reload the same stored state: saved questions, navigation and opt-out survive.
  run("quizView(getCurrentSession().messages[0]).mode='all';state.includeContext=false;saveState();state.sessions=[];state.savedQuestions=[];state.includeContext=true;loadState()");
  assert.equal(run('state.savedQuestions.length'),2);

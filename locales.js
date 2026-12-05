@@ -1,6 +1,8 @@
 // Interface strings. Learning content remains in its original language.
 const uiStrings = {
   "en": {
+    "analyticsConsent": "Share anonymous usage statistics",
+    "analyticsDescription": "PostHog receives actions and counts, never your notes or messages. Optional; you can turn it off here.",
     "newSession": "New session",
     "language": "Language",
     "material": "Study material",
@@ -112,6 +114,8 @@ const uiStrings = {
     "sampleCodingPrompt": "/coding Create a linked list problem"
   },
   "ru": {
+    "analyticsConsent": "Делиться обезличенной статистикой",
+    "analyticsDescription": "PostHog получает действия и счётчики, без конспектов и переписки. По желанию; можно отключить здесь.",
     "newSession": "Новая сессия",
     "language": "Язык",
     "material": "Учебный материал",
@@ -223,6 +227,8 @@ const uiStrings = {
     "sampleCodingPrompt": "/coding Создай задачу о связном списке"
   },
   "kk": {
+    "analyticsConsent": "Иесіздендірілген статистиканы бөлісу",
+    "analyticsDescription": "PostHog әрекеттер мен санақтарды алады, жазбалар мен хабарламаларды алмайды. Ерікті; осында өшіруге болады.",
     "newSession": "Жаңа сессия",
     "language": "Тіл",
     "material": "Оқу материалы",

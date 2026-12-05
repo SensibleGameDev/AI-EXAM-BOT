@@ -8,7 +8,7 @@
     img-src 'self' data:;
     style-src 'self' 'unsafe-inline';
     script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;
-    connect-src 'self' https://cdnjs.cloudflare.com;
+    connect-src 'self' https://cdnjs.cloudflare.com https://eu.i.posthog.com https://us.i.posthog.com;
     worker-src 'self' blob:;
     base-uri 'self';
     form-action 'self';
@@ -76,6 +76,10 @@
         <button class="sb-btn" onclick="quickCommand('/summary')"><span class="sb-icon">📋</span><span data-i18n="summary">Summarize Material</span></button>
       </div>
 
+      <div class="sb-section" id="analyticsSettings" hidden>
+        <label><input type="checkbox" id="analyticsConsent"> <span data-i18n="analyticsConsent">Share anonymous usage statistics</span></label>
+        <p class="input-hint" data-i18n="analyticsDescription">PostHog receives actions and counts, never your notes or messages. Optional; you can turn it off here.</p>
+      </div>
       <div class="sb-section">
         <div class="sb-section-title"><span data-i18n="stats">📊 Stats</span></div>
         <div class="stats-bar">
@@ -164,6 +168,8 @@
   </div>
 </div>
 
+<script src="analytics-config.js" defer></script>
+<script src="analytics.js" defer></script>
 <script>
 localStorage.setItem('examCoachState',"{\"language\": \"ru\", \"savedQuestions\": [], \"sessions\": [{\"id\": \"fixture\", \"title\": \"Practice fixture\", \"created\": 0, \"activeStudyMsgIdx\": 0, \"messages\": [{\"role\": \"bot\", \"type\": \"quiz\", \"content\": \"\", \"data\": {\"type\": \"single\", \"questions\": [{\"question\": \"Which structure provides FIFO ordering?\", \"options\": [\"Stack\", \"Queue\", \"Tree\", \"Set\"], \"correctIndex\": 1, \"explanation\": \"A queue removes the oldest entry first.\"}, {\"question\": \"Which values are even?\", \"options\": [\"2\", \"3\", \"4\", \"5\"], \"answerType\": \"multi\", \"correctIndices\": [0, 2], \"explanation\": \"Even numbers are divisible by two.\"}, {\"question\": \"What is the complexity of binary search?\", \"options\": [\"O(n)\", \"O(log n)\", \"O(n²)\", \"O(1)\"], \"correctIndex\": 1, \"explanation\": \"Each step halves the search range.\"}, {\"question\": \"Which operation adds an item to a stack?\", \"options\": [\"push\", \"pop\", \"peek\", \"poll\"], \"correctIndex\": 0, \"explanation\": \"Push adds an element to the top.\"}]}}, {\"role\": \"bot\", \"type\": \"coding\", \"content\": \"\", \"data\": {\"problems\": [{\"title\": \"Longest path\", \"description\": \"Find the longest path in a directed acyclic graph.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\nConsider disconnected nodes and explain complexity.\\n\\n\", \"difficulty\": \"Hard\", \"examples\": [{\"input\": \"edges = [[1,2],[2,3]]\", \"output\": \"3\"}], \"hint\": \"Try topological order.\"}]}}, {\"role\": \"bot\", \"type\": \"flashcards\", \"content\": \"\", \"data\": {\"cards\": [{\"term\": \"Queue\", \"definition\": \"A FIFO structure.\"}]}}]}], \"currentSessionId\": \"fixture\"}");
 localStorage.removeItem('examCoachLayout');
