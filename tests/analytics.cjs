@@ -16,19 +16,26 @@ function setup(overrides={}) {
 let env=setup();
 assert.equal(env.requests.length,0,'No data before opt-in');
 env.api.setConsent(true);
-assert.equal(env.requests[0].event,'app_opened');
+assert.equal(env.requests[0].event,'$pageview');
+assert.equal(env.requests[1].event,'app_opened');
+assert.equal(env.requests[0].properties.$pathname,'/');
+assert.equal(env.requests[0].properties.$current_url,'https://example.com/');
+assert.ok(env.requests[0].properties.$session_id);
+env.api.setConsent(true);assert.equal(env.requests.length,2,'No duplicate pageview on repeated consent');
 env.api.capture('quiz_completed',{language:'ru',count:5,correct:4,review:'none',text:'PRIVATE',filename:'PRIVATE'});
-assert.equal(env.requests.length,2);
-assert.equal(env.requests[1].properties.count,5);
+assert.equal(env.requests.length,3);
+assert.equal(env.requests[2].properties.count,5);
 assert.ok(!JSON.stringify(env.requests).includes('PRIVATE'));
-assert.equal(env.requests[1].distinct_id,env.requests[0].distinct_id);
-assert.equal(env.requests[1].properties.$process_person_profile,false);
-env.api.capture('unknown',{});assert.equal(env.requests.length,2);
+assert.equal(env.requests[2].distinct_id,env.requests[0].distinct_id);
+assert.equal(env.requests[2].properties.$process_person_profile,false);
+env.api.capture('unknown',{});assert.equal(env.requests.length,3);
 env.api.capture('exercise_created',{mode:'PRIVATE',count:NaN});
-assert.equal(env.requests[2].properties.mode,undefined);
-assert.equal(env.requests[2].properties.count,undefined);
-env.api.setConsent(false);env.api.capture('app_opened');assert.equal(env.requests.length,3);
+assert.equal(env.requests[3].properties.mode,undefined);
+assert.equal(env.requests[3].properties.count,undefined);
+env.api.setConsent(false);env.api.capture('app_opened');assert.equal(env.requests.length,4);
 assert.equal(env.storage.has('examCoachAnalyticsVisitor'),false);
+assert.equal(env.storage.has('examCoachAnalyticsSession'),false);
+env.api.setConsent(true);assert.equal(env.requests.filter(r=>r.event==='$pageview').length,2);
 for(const overrides of [
   {navigator:{doNotTrack:'1'}},{navigator:{globalPrivacyControl:true}},
   {location:{hostname:'preview.example.com',protocol:'https:',pathname:'/'}},
@@ -41,3 +48,17 @@ env=setup({localStorage:{getItem(){throw Error('blocked')},setItem(){throw Error
 assert.doesNotThrow(()=>{env.api.setConsent(true);env.api.capture('app_opened')});
 assert.equal(env.requests.length,0);
 console.log('Analytics privacy, consent, host filtering and failure isolation passed.');
+
+// Reload keeps the session; inactivity and maximum duration rotate it.
+const fixedNow=1800000000000;
+env=setup({Date:{now:()=>fixedNow}});env.api.setConsent(true);
+const stable='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+env.storage.set('examCoachAnalyticsSession',JSON.stringify({id:stable,start:fixedNow-10000,last:fixedNow-1000}));
+env.api.capture('quiz_started');assert.equal(env.requests.at(-1).properties.$session_id,stable);
+for(const times of [{start:fixedNow-1900000,last:fixedNow-1800000},{start:fixedNow-86400000,last:fixedNow-1000}]) {
+ env.storage.set('examCoachAnalyticsSession',JSON.stringify({id:stable,...times}));
+ env.api.capture('quiz_started');assert.notEqual(env.requests.at(-1).properties.$session_id,stable);
+}
+// URL query/hash never leak to PostHog.
+env=setup({location:{hostname:'example.com',protocol:'https:',pathname:'/',search:'?notes=PRIVATE',hash:'#PRIVATE'}});
+env.api.setConsent(true);assert.ok(!JSON.stringify(env.requests).includes('PRIVATE'));

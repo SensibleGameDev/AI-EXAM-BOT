@@ -28,7 +28,7 @@ Additional events: `material_loaded` (extension only), `question_saved`. Quiz co
 
 - Only opted-in visitors are counted; this is not total traffic. DNT/GPC disable collection.
 - Random browser ID persists locally for return-visit analysis. There are no accounts: devices, browsers and cleared storage can count as different visitors.
-- No message bodies, material, filenames, exercise text, URLs, referrers, automatic clicks or session recordings are sent. Geolocation enrichment and person profiles are disabled. PostHog still receives network requests and their source IP at transport level.
+- No message bodies, material, filenames, exercise text, URL parameters/fragments, referrers, automatic clicks or session recordings are sent. Geolocation enrichment and person profiles are disabled. PostHog still receives network requests and their source IP at transport level.
 - Users can turn collection off in the sidebar, removing the local analytics ID. Already sent events are not withdrawn.
 - There is no historical backfill. Network/ad-blocker failures drop events without blocking the app; counts are approximate and client events are not an audit trail.
 - The browser sends allowlisted events directly to PostHog's supported public capture endpoint. No additional runtime package or server is used. Production CSP permits only EU/US ingestion domains in addition to existing sources.
@@ -41,3 +41,7 @@ Additional events: `material_loaded` (extension only), `question_saved`. Quiz co
 `node tests/regression.cjs`
 
 The automated checks use mocked capture requests. Real ingestion must be verified after configuring a real project and deploying. API reference: https://posthog.com/docs/api/capture
+
+## Standard PostHog overview
+
+The app sends `$pageview` alongside `app_opened` after opt-in. Standard Active users and pageview reports use `$pageview`; historical `app_opened` events remain available in custom Trends reports (Unique users). Earlier events are not backfilled as pageviews. All events include an anonymous session ID, renewed after 30 minutes of inactivity or 24 hours. Only the fixed public site URL and `/` pathname are sent, never query parameters or fragments. Sessions group actions, not recordings; duration reflects time between observed events, not continuous attention. Country and device reports are not populated by this minimal integration.
