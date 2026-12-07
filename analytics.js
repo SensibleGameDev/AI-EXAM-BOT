@@ -95,12 +95,13 @@
   }
   window.examAnalytics = Object.freeze({capture, setConsent});
   document.addEventListener('DOMContentLoaded', () => {
-    try { optedIn = localStorage.getItem(consentKey) === 'yes'; } catch (_) {}
+    // Start automatically unless this browser previously opted out.
+    try { optedIn = localStorage.getItem(consentKey) !== 'no'; } catch (_) {}
     const panel = document.getElementById('analyticsSettings');
     const checkbox = document.getElementById('analyticsConsent');
     if (panel) panel.hidden = !supported;
     if (checkbox) {
-      checkbox.checked = optedIn;
+      checkbox.checked = enabled();
       checkbox.disabled = navigator.doNotTrack === '1' || !!navigator.globalPrivacyControl;
       checkbox.addEventListener('change', () => setConsent(checkbox.checked));
     }

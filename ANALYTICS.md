@@ -6,7 +6,7 @@
 2. Copy the **Project API key** (`phc_...`) from project settings. Never use a personal or secret API key.
 3. In `analytics-config.js`, set `projectKey`, `region` and `allowedHosts` to the exact production hostname(s), without scheme or path.
 4. Deploy the files to Vercel normally. No build, database, extra Vercel Function, or environment variable is required.
-5. On the production site, enable the optional anonymous statistics checkbox in the sidebar. Confirm `app_opened` in PostHog's live events. Create a test and answer it, then confirm the events below.
+5. Open the production site: collection starts automatically without a consent prompt, unless this browser opted out or sends DNT/GPC. Confirm `$pageview` and `app_opened` in PostHog's live events. Create a test and answer it, then confirm the events below.
 
 Until the key and hostnames are configured, collection is disabled. Localhost, tests and other hostnames do not send events. The public project key is intentionally browser-visible; it only permits event ingestion, not reading reports. Reports are private in the owner's PostHog dashboard, not in the app's existing personal progress counters.
 
@@ -26,7 +26,7 @@ Additional events: `material_loaded` (extension only), `question_saved`. Quiz co
 
 ## Scope and privacy
 
-- Only opted-in visitors are counted; this is not total traffic. DNT/GPC disable collection.
+- Collection is on by default without a consent prompt. The sidebar explains collection and lets visitors turn it off. Existing explicit opt-outs are preserved; DNT/GPC disable collection. Counts are not total traffic.
 - Random browser ID persists locally for return-visit analysis. There are no accounts: devices, browsers and cleared storage can count as different visitors.
 - No message bodies, material, filenames, exercise text, URL parameters/fragments, referrers, automatic clicks or session recordings are sent. Geolocation enrichment and person profiles are disabled. PostHog still receives network requests and their source IP at transport level.
 - Users can turn collection off in the sidebar, removing the local analytics ID. Already sent events are not withdrawn.
@@ -44,4 +44,4 @@ The automated checks use mocked capture requests. Real ingestion must be verifie
 
 ## Standard PostHog overview
 
-The app sends `$pageview` alongside `app_opened` after opt-in. Standard Active users and pageview reports use `$pageview`; historical `app_opened` events remain available in custom Trends reports (Unique users). Earlier events are not backfilled as pageviews. All events include an anonymous session ID, renewed after 30 minutes of inactivity or 24 hours. Only the fixed public site URL and `/` pathname are sent, never query parameters or fragments. Sessions group actions, not recordings; duration reflects time between observed events, not continuous attention. Country and device reports are not populated by this minimal integration.
+The app sends `$pageview` alongside `app_opened` automatically when collection is enabled. Standard Active users and pageview reports use `$pageview`; historical `app_opened` events remain available in custom Trends reports (Unique users). Earlier events are not backfilled as pageviews. All events include an anonymous session ID, renewed after 30 minutes of inactivity or 24 hours. Only the fixed public site URL and `/` pathname are sent, never query parameters or fragments. Sessions group actions, not recordings; duration reflects time between observed events, not continuous attention. Country and device reports are not populated by this minimal integration.

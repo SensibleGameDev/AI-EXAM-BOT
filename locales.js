@@ -2,7 +2,7 @@
 const uiStrings = {
   "en": {
     "analyticsConsent": "Share anonymous usage statistics",
-    "analyticsDescription": "PostHog receives actions and counts, never your notes or messages. Optional; you can turn it off here.",
+    "analyticsDescription": "Usage statistics are on by default. PostHog receives actions and counts, never your notes or messages. You can turn it off here; browser privacy signals are respected.",
     "newSession": "New session",
     "language": "Language",
     "material": "Study material",
@@ -115,7 +115,7 @@ const uiStrings = {
   },
   "ru": {
     "analyticsConsent": "Делиться обезличенной статистикой",
-    "analyticsDescription": "PostHog получает действия и счётчики, без конспектов и переписки. По желанию; можно отключить здесь.",
+    "analyticsDescription": "Статистика включена по умолчанию. PostHog получает действия и счётчики, без конспектов и переписки. Можно отключить здесь; учитываются настройки приватности браузера.",
     "newSession": "Новая сессия",
     "language": "Язык",
     "material": "Учебный материал",
@@ -228,7 +228,7 @@ const uiStrings = {
   },
   "kk": {
     "analyticsConsent": "Иесіздендірілген статистиканы бөлісу",
-    "analyticsDescription": "PostHog әрекеттер мен санақтарды алады, жазбалар мен хабарламаларды алмайды. Ерікті; осында өшіруге болады.",
+    "analyticsDescription": "Статистика әдепкі бойынша қосулы. PostHog әрекеттер мен санақтарды алады, жазбалар мен хабарламаларды алмайды. Осында өшіруге болады; браузердің құпиялық баптаулары ескеріледі.",
     "newSession": "Жаңа сессия",
     "language": "Тіл",
     "material": "Оқу материалы",
