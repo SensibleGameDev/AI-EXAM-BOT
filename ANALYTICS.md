@@ -26,10 +26,10 @@ Additional events: `material_loaded` (extension only), `question_saved`. Quiz co
 
 ## Scope and privacy
 
-- Collection is on by default without a consent prompt. The sidebar explains collection and lets visitors turn it off. Existing explicit opt-outs are preserved; DNT/GPC disable collection. Counts are not total traffic.
+- Collection is on by default without a consent prompt. There is no analytics checkbox or provider text in the site interface. Existing explicit opt-outs are preserved; DNT/GPC disable collection. Counts are not total traffic.
 - Random browser ID persists locally for return-visit analysis. There are no accounts: devices, browsers and cleared storage can count as different visitors.
 - No message bodies, material, filenames, exercise text, URL parameters/fragments, referrers, automatic clicks or session recordings are sent. Geolocation enrichment and person profiles are disabled. PostHog still receives network requests and their source IP at transport level.
-- Users can turn collection off in the sidebar, removing the local analytics ID. Already sent events are not withdrawn.
+- The existing `window.examAnalytics.setConsent(false)` preference API removes the local analytics ID and stops collection. Already sent events are not withdrawn.
 - There is no historical backfill. Network/ad-blocker failures drop events without blocking the app; counts are approximate and client events are not an audit trail.
 - The browser sends allowlisted events directly to PostHog's supported public capture endpoint. No additional runtime package or server is used. Production CSP permits only EU/US ingestion domains in addition to existing sources.
 - Free plan limits: https://posthog.com/product-analytics/pricing. Stay on the free plan without adding a payment card if paid usage is not wanted.

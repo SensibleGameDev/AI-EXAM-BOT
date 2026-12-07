@@ -48,4 +48,4 @@ PDF/DOCX/XLSX parsing remains in the browser using the existing CDN scripts. The
 
 ## Usage analytics
 
-PostHog analytics is implemented without extra packages or a database. Collection is disabled until a public project key and production hostnames are set in `analytics-config.js`, then starts automatically. Users can opt out from the sidebar; existing opt-outs and browser DNT/GPC signals are respected. See [ANALYTICS.md](ANALYTICS.md) for setup, events, dashboard definitions and privacy scope. Run `node tests/analytics.cjs` alongside the regression checks.
+PostHog analytics is implemented without extra packages or a database. Collection is disabled until a public project key and production hostnames are set in `analytics-config.js`, then starts automatically. There is no analytics control in the site interface; existing opt-outs and browser DNT/GPC signals are respected. See [ANALYTICS.md](ANALYTICS.md) for setup, events, dashboard definitions and privacy scope. Run `node tests/analytics.cjs` alongside the regression checks.

@@ -97,14 +97,6 @@
   document.addEventListener('DOMContentLoaded', () => {
     // Start automatically unless this browser previously opted out.
     try { optedIn = localStorage.getItem(consentKey) !== 'no'; } catch (_) {}
-    const panel = document.getElementById('analyticsSettings');
-    const checkbox = document.getElementById('analyticsConsent');
-    if (panel) panel.hidden = !supported;
-    if (checkbox) {
-      checkbox.checked = enabled();
-      checkbox.disabled = navigator.doNotTrack === '1' || !!navigator.globalPrivacyControl;
-      checkbox.addEventListener('change', () => setConsent(checkbox.checked));
-    }
     // app.js applies the saved interface language in its DOMContentLoaded handler.
     queueMicrotask(open);
   });

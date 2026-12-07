@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../analytics.js'), 'utf8');
 function setup(overrides={}, initialStorage=[]) {
-  const requests=[], storage=new Map(initialStorage), nodes={analyticsSettings:{},analyticsConsent:{addEventListener(_,fn){this.change=fn}}};
+  const requests=[], storage=new Map(initialStorage), nodes={};
   const ctx={window:{EXAM_ANALYTICS_CONFIG:{projectKey:'phc_test',region:'EU',allowedHosts:['example.com']}},
     location:{hostname:'example.com',protocol:'https:',pathname:'/'},navigator:{},
     document:{documentElement:{lang:'ru'},addEventListener(_,fn){this.ready=fn},getElementById(id){return nodes[id]}},
@@ -15,7 +15,6 @@ function setup(overrides={}, initialStorage=[]) {
 }
 let env=setup();
 assert.equal(env.requests.length,2,'Fresh visits send pageview and app_opened without interaction');
-assert.equal(env.nodes.analyticsConsent.checked,true);
 assert.equal(env.storage.has('examCoachAnalyticsConsent'),false,'Default is not stored as explicit consent');
 assert.equal(env.requests[0].event,'$pageview');
 assert.equal(env.requests[1].event,'app_opened');
@@ -48,20 +47,18 @@ assert.doesNotThrow(()=>{env.api.setConsent(true);env.api.capture('app_opened')}
 env=setup({localStorage:{getItem(){throw Error('blocked')},setItem(){throw Error('blocked')},removeItem(){throw Error('blocked')}}});
 assert.doesNotThrow(()=>{env.api.setConsent(true);env.api.capture('app_opened')});
 assert.equal(env.requests.length,0);
-// A saved refusal survives reload and can be changed using the sidebar.
+// A saved refusal survives reload; the preference API remains available.
 env=setup({},[['examCoachAnalyticsConsent','no']]);
 assert.equal(env.requests.length,0);
-assert.equal(env.nodes.analyticsConsent.checked,false);
-env.nodes.analyticsConsent.checked=true;env.nodes.analyticsConsent.change();
+env.api.setConsent(true);
 assert.equal(env.requests.length,2);
-env.nodes.analyticsConsent.checked=false;env.nodes.analyticsConsent.change();
+env.api.setConsent(false);
 env.api.capture('quiz_started');assert.equal(env.requests.length,2);
 assert.equal(env.storage.get('examCoachAnalyticsConsent'),'no');
 assert.equal(setup({},[...env.storage]).requests.length,0);
 assert.equal(setup({},[['examCoachAnalyticsConsent','yes']]).requests.length,2);
 for (const navigator of [{doNotTrack:'1'},{globalPrivacyControl:true}]) {
  const e=setup({navigator});assert.equal(e.requests.length,0);
- assert.equal(e.nodes.analyticsConsent.checked,false);assert.equal(e.nodes.analyticsConsent.disabled,true);
 }
 console.log('Analytics default collection, opt-out, privacy, host filtering and failure isolation passed.');
 
